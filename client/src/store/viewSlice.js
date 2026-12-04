@@ -1,7 +1,7 @@
 import { createSlice } from '@reduxjs/toolkit';
 
 const initialTheme = (() => {
-  const saved = localStorage.getItem('schoolos_theme');
+  const saved = localStorage.getItem('academe_theme');
   if (saved === 'light' || saved === 'dark') {
     if (saved === 'dark') {
       document.documentElement.classList.add('dark');
@@ -27,7 +27,7 @@ export const viewSlice = createSlice({
     },
     toggleTheme: (state) => {
       state.theme = state.theme === 'dark' ? 'light' : 'dark';
-      localStorage.setItem('schoolos_theme', state.theme);
+      localStorage.setItem('academe_theme', state.theme);
       if (state.theme === 'dark') {
         document.documentElement.classList.add('dark');
       } else {
@@ -36,7 +36,7 @@ export const viewSlice = createSlice({
     },
     setTheme: (state, action) => {
       state.theme = action.payload;
-      localStorage.setItem('schoolos_theme', state.theme);
+      localStorage.setItem('academe_theme', state.theme);
       if (state.theme === 'dark') {
         document.documentElement.classList.add('dark');
       } else {

@@ -24,10 +24,13 @@ export const Register = () => {
   const [email, setEmail] = useState('');
   const [whatsappNumber, setWhatsappNumber] = useState('');
   const [password, setPassword] = useState('');
-  const [role, setRole] = useState(searchParams.get('role') || 'Admin');
+  const requestedRole = searchParams.get('role');
+  const [role, setRole] = useState(['Applicant', 'Student', 'Teacher'].includes(requestedRole) ? requestedRole : 'Applicant');
+  const [teacherSerialNumber, setTeacherSerialNumber] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [isAlreadyRegistered, setIsAlreadyRegistered] = useState(false);
+  const [notice, setNotice] = useState('');
 
   const handleRegister = async (e) => {
     e.preventDefault();
@@ -35,30 +38,45 @@ export const Register = () => {
       setError('Please fill in all required fields.');
       return;
     }
-    if (password.length < 6) {
-      setError('Password must be at least 6 characters.');
+    if (password.length < 10) {
+      setError('Password must be at least 10 characters.');
+      return;
+    }
+    if (role === 'Teacher' && !teacherSerialNumber.trim()) {
+      setError('Enter the teacher serial number issued by your administrator.');
       return;
     }
 
     setLoading(true);
     setError('');
+    setNotice('');
     setIsAlreadyRegistered(false);
 
     try {
-      const res = await api.post('/auth/register', {
+      const payload = {
         full_name: fullName,
         email: email.trim().toLowerCase(),
         password,
         whatsapp_number: whatsappNumber.trim(),
-        role,
-      });
+      };
+
+      if (role === 'Teacher') {
+        const res = await api.post('/staff/teacher-requests', {
+          ...payload,
+          teacher_serial_number: teacherSerialNumber.trim(),
+        });
+        setNotice(res.data.message);
+        return;
+      }
+
+      const res = await api.post('/auth/register', { ...payload, role });
 
       dispatch(setCredentials(res.data));
       navigate('/app', { replace: true });
     } catch (err) {
       if (err.response?.status === 409 || err.response?.data?.message?.includes('already registered')) {
         setIsAlreadyRegistered(true);
-        setError('This email is already registered in SchoolOS.');
+        setError('This email is already registered in AcadeMe.');
       } else {
         const message = err.response?.data?.message || err.message || 'Registration failed';
         setError(message);
@@ -88,104 +106,21 @@ export const Register = () => {
   const handleGoogleSignUp = () => {
     const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
 
-    if (window.google?.accounts?.id) {
-      window.google.accounts.id.initialize({
-        client_id: googleClientId,
-        callback: handleGoogleCredentialResponse,
-        auto_select: false,
-      });
-
-      // Prompt the real Google Account selection popup
-      window.google.accounts.id.prompt((notification) => {
-        if (notification.isNotDisplayed() || notification.isSkippedMoment()) {
-          // Fallback to OAuth 2.0 Token Client popup
-          try {
-            const tokenClient = window.google.accounts.oauth2.initTokenClient({
-              client_id: googleClientId,
-              scope: 'email profile openid',
-              callback: async (tokenResponse) => {
-                if (tokenResponse.access_token) {
-                  setLoading(true);
-                  try {
-                    const userInfoRes = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
-                      headers: { Authorization: `Bearer ${tokenResponse.access_token}` },
-                    });
-                    const userInfo = await userInfoRes.json();
-                    const res = await api.post('/auth/google', {
-                      email: userInfo.email,
-                      name: userInfo.name,
-                      avatar: userInfo.picture,
-                      role,
-                    });
-                    dispatch(setCredentials(res.data));
-                    navigate('/app', { replace: true });
-                  } catch (e) {
-                    setError('Failed to fetch Google profile');
-                  } finally {
-                    setLoading(false);
-                  }
-                }
-              },
-            });
-            tokenClient.requestAccessToken();
-          } catch (oauthErr) {
-            console.error('Google OAuth init error:', oauthErr);
-          }
-        }
-      });
-    } else {
-      // Direct OAuth 2.0 Web Popup fallback if script is not yet initialized
-      const redirectUri = window.location.origin;
-      const authUrl = `https://accounts.google.com/o/oauth2/v2/auth?client_id=${encodeURIComponent(
-        googleClientId
-      )}&redirect_uri=${encodeURIComponent(
-        redirectUri
-      )}&response_type=token&scope=email%20profile%20openid&prompt=select_account`;
-
-      const width = 500;
-      const height = 600;
-      const left = window.screenX + (window.outerWidth - width) / 2;
-      const top = window.screenY + (window.outerHeight - height) / 2;
-
-      const popup = window.open(authUrl, 'GoogleSignUp', `width=${width},height=${height},left=${left},top=${top}`);
-
-      const pollTimer = setInterval(() => {
-        try {
-          if (!popup || popup.closed) {
-            clearInterval(pollTimer);
-          } else if (popup.location.href.includes('access_token')) {
-            const hash = popup.location.hash.substring(1);
-            const params = new URLSearchParams(hash);
-            const accessToken = params.get('access_token');
-            popup.close();
-            clearInterval(pollTimer);
-            if (accessToken) {
-              setLoading(true);
-              fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
-                headers: { Authorization: `Bearer ${accessToken}` },
-              })
-                .then((r) => r.json())
-                .then((u) =>
-                  api.post('/auth/google', {
-                    email: u.email,
-                    name: u.name,
-                    avatar: u.picture,
-                    role,
-                  })
-                )
-                .then((res) => {
-                  dispatch(setCredentials(res.data));
-                  navigate('/app', { replace: true });
-                })
-                .catch(() => setError('Google registration failed'))
-                .finally(() => setLoading(false));
-            }
-          }
-        } catch (e) {
-          // Cross-origin access until redirect back
-        }
-      }, 500);
+    if (!googleClientId || !window.google?.accounts?.id) {
+      setError('Google sign-in is unavailable until a Google Client ID is configured.');
+      return;
     }
+
+    window.google.accounts.id.initialize({
+      client_id: googleClientId,
+      callback: handleGoogleCredentialResponse,
+      auto_select: false,
+    });
+    window.google.accounts.id.prompt((notification) => {
+      if (notification.isNotDisplayed() || notification.isSkippedMoment()) {
+        setError('Google sign-in could not open. Please use the registration form or try again.');
+      }
+    });
   };
 
   return (
@@ -218,7 +153,7 @@ export const Register = () => {
             Create Your School Account
           </h1>
           <p className="text-sm text-slate-500 dark:text-zinc-400 max-w-md mx-auto leading-relaxed">
-            Register as a School Admin, Teacher, Student, or Parent to access the SchoolOS platform.
+            Students and applicants can register directly. Teachers must use a serial number issued by an administrator and wait for approval.
           </p>
         </div>
 
@@ -244,17 +179,22 @@ export const Register = () => {
           </div>
         )}
 
+        {notice && (
+          <div className="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200 text-xs font-semibold">
+            {notice}
+          </div>
+        )}
+
         {/* Role Selector Tabs with Breathing Room */}
         <div className="space-y-2">
           <label className="text-xs font-bold text-slate-700 dark:text-zinc-300 uppercase tracking-wider block">
             Select Your Role in School:
           </label>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div className="grid grid-cols-3 gap-3">
             {[
-              { id: 'Admin', label: 'School Admin' },
-              { id: 'Faculty', label: 'Teacher' },
               { id: 'Student', label: 'Student' },
               { id: 'Applicant', label: 'Parent / Applicant' },
+              { id: 'Teacher', label: 'Teacher' },
             ].map((r) => (
               <button
                 type="button"
@@ -288,6 +228,21 @@ export const Register = () => {
             />
           </div>
 
+          {role === 'Teacher' && (
+            <div>
+              <label className="text-xs font-semibold text-slate-700 dark:text-zinc-300 block mb-1.5">Teacher Serial Number</label>
+              <input
+                type="text"
+                value={teacherSerialNumber}
+                onChange={(e) => setTeacherSerialNumber(e.target.value.toUpperCase())}
+                placeholder="e.g. TCH-2026-001"
+                className="w-full bg-slate-50 dark:bg-zinc-950 border border-teal-300 dark:border-teal-800 rounded-2xl px-4 py-3 text-sm font-semibold uppercase text-slate-900 dark:text-white placeholder:normal-case placeholder:font-normal placeholder:text-slate-400 focus:outline-none focus:border-teal-500 transition"
+                required
+              />
+              <p className="mt-2 text-xs text-teal-700 dark:text-teal-300">Your account will be created only after the administrator permits this request.</p>
+            </div>
+          )}
+
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="text-xs font-semibold text-slate-700 dark:text-zinc-300 block mb-1.5">
@@ -320,7 +275,7 @@ export const Register = () => {
 
           <div>
             <label className="text-xs font-semibold text-slate-700 dark:text-zinc-300 block mb-1.5">
-              Password (at least 6 characters)
+              Password (at least 10 characters)
             </label>
             <input
               type="password"
@@ -338,20 +293,20 @@ export const Register = () => {
             className="w-full py-3.5 px-6 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm rounded-2xl shadow-lg shadow-indigo-600/30 transition flex items-center justify-center space-x-2 disabled:opacity-50"
           >
             <UserPlus className="w-4 h-4" />
-            <span>{loading ? 'Creating Your Account...' : `Register Account as ${role}`}</span>
+            <span>{loading ? (role === 'Teacher' ? 'Sending Teacher Request...' : 'Creating Your Account...') : (role === 'Teacher' ? 'Request Teacher Access' : `Register Account as ${role}`)}</span>
           </button>
         </form>
 
-        <div className="relative flex items-center justify-center pt-2">
+        {role !== 'Teacher' && <div className="relative flex items-center justify-center pt-2">
           <div className="border-t border-slate-200 dark:border-zinc-800 w-full" />
           <span className="bg-white dark:bg-zinc-900 px-4 text-xs font-bold uppercase tracking-wider text-slate-400">
             or Quick Sign-In
           </span>
           <div className="border-t border-slate-200 dark:border-zinc-800 w-full" />
-        </div>
+        </div>}
 
         {/* Google SSO Button */}
-        <button
+        {role !== 'Teacher' && <button
           type="button"
           onClick={handleGoogleSignUp}
           disabled={loading}
@@ -376,7 +331,7 @@ export const Register = () => {
             />
           </svg>
           <span>Continue with Google</span>
-        </button>
+        </button>}
 
         <p className="text-center text-sm text-slate-500 dark:text-zinc-400">
           Already have an account?{' '}

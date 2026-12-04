@@ -3,9 +3,9 @@ import { config } from '../config/env.js';
 
 export const authenticateToken = (req, res, next) => {
   const authHeader = req.headers['authorization'];
-  const token = authHeader && authHeader.split(' ')[1];
+  const [scheme, token] = authHeader ? authHeader.split(' ') : [];
 
-  if (!token) {
+  if (scheme !== 'Bearer' || !token) {
     return res.status(401).json({
       status: 'UNAUTHORIZED',
       message: 'Access token required. Please sign in.',

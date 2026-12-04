@@ -7,9 +7,8 @@ let dbInstance = null;
 let isPostgresConnected = false;
 
 /**
- * Clean in-memory dynamic state store.
- * NO static / prebuilt / dummy data - completely populated by real user inputs,
- * registrations, admissions, and agent interactions.
+ * Local development state store. Production deployments should connect the
+ * corresponding entities to PostgreSQL before handling real school records.
  */
 export const inMemoryStore = {
   persons: [],
@@ -21,6 +20,8 @@ export const inMemoryStore = {
   busTelemetry: [],
   syllabusCoverageRecords: [],
   agentAuditLogs: [],
+  teacherAccessCodes: [],
+  teacherRegistrationRequests: [],
 };
 
 if (config.databaseUrl) {

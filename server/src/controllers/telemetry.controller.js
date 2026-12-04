@@ -21,7 +21,10 @@ export const registerBus = async (req, res, next) => {
   try {
     const { bus_id, route_name, driver_name, driver_phone, current_stop, next_stop } = req.body;
 
-    const id = bus_id || `BUS-${Math.floor(10 + Math.random() * 90)}`;
+    const id = bus_id;
+    if (inMemoryStore.busTelemetry.some((bus) => bus.bus_id === id)) {
+      return res.status(409).json({ status: 'CONFLICT', message: 'A bus with this ID already exists.' });
+    }
     const newBus = {
       bus_id: id,
       route_name: route_name || 'Main Route',

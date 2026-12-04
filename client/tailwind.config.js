@@ -8,6 +8,27 @@ export default {
   theme: {
     extend: {
       colors: {
+        // AcadeMe's ocean palette replaces the inherited indigo system across the app.
+        indigo: {
+          50: '#edfcfb',
+          100: '#d0f7f4',
+          200: '#a5eee8',
+          300: '#70dfd7',
+          400: '#35c3be',
+          500: '#119f9e',
+          600: '#0b7f83',
+          700: '#0c656c',
+          800: '#0d5059',
+          900: '#103f49',
+          950: '#062a34',
+        },
+        academy: {
+          navy: '#09243a',
+          ink: '#102a43',
+          gold: '#f4b860',
+          coral: '#f07b61',
+          mist: '#f4f8fb',
+        },
         mono: {
           white: '#ffffff',
           light: '#bebebe',

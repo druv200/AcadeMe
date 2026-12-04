@@ -30,7 +30,7 @@ export class FeeGuardianAgent {
         const student = inMemoryStore.persons.find((p) => p.person_id === invoice.student_id);
         const parentWhatsapp = student?.primary_whatsapp || '+919876543210';
 
-        const whatsappMessage = `*SchoolOS Fee Alert*: Dear Guardian of ${invoice.student_name}, term invoice ${invoice.invoice_id} of ₹${invoice.gross_due_inr.toLocaleString()} is ${isOverdue ? 'OVERDUE (includes ₹' + interestAppliedInr + ' late fee interest)' : 'due on ' + invoice.due_date}. Click to settle securely via Razorpay Route: https://pay.schoolos.internal/${paymentToken}`;
+        const whatsappMessage = `*AcadeMe Fee Alert*: Dear Guardian of ${invoice.student_name}, term invoice ${invoice.invoice_id} of ₹${invoice.gross_due_inr.toLocaleString()} is ${isOverdue ? 'OVERDUE (includes ₹' + interestAppliedInr + ' late fee interest)' : 'due on ' + invoice.due_date}. A secure Razorpay payment link will be sent after payment configuration is complete.`;
 
         actionsTaken.push({
           invoice_id: invoice.invoice_id,
@@ -39,8 +39,8 @@ export class FeeGuardianAgent {
           total_due_inr: invoice.gross_due_inr,
           is_overdue: isOverdue,
           interest_applied_inr: interestAppliedInr,
-          payment_link: `https://pay.schoolos.internal/${paymentToken}`,
-          whatsapp_dispatched: true,
+          payment_link: null,
+          whatsapp_dispatched: false,
           message_preview: whatsappMessage,
         });
       }

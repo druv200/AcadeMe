@@ -21,6 +21,13 @@ if (config.razorpayKeyId && config.razorpayKeySecret) {
  */
 export class RazorpayRouteService {
   static async processFeeSplit({ student_id, invoice_id, total_amount_inr, splits }) {
+    const splitTotal = splits.reduce((total, item) => total + Number(item.amount_inr), 0);
+    if (Math.abs(splitTotal - Number(total_amount_inr)) > 0.01) {
+      const error = new Error('Split amounts must add up exactly to the invoice total.');
+      error.statusCode = 400;
+      throw error;
+    }
+
     // Total in paise as required by Razorpay API
     const totalPaise = Math.round(total_amount_inr * 100);
 
@@ -36,7 +43,8 @@ export class RazorpayRouteService {
 
     let liveOrderId = null;
 
-    // Call real Razorpay Orders API with live credentials
+    // Call the live Razorpay API only when credentials exist. Development may use a clearly
+    // labelled simulated order; production never reports a fabricated payment order as live.
     if (razorpayClient) {
       try {
         const order = await razorpayClient.orders.create({
@@ -51,12 +59,16 @@ export class RazorpayRouteService {
         });
         liveOrderId = order.id;
       } catch (rzpErr) {
-        console.warn('[Razorpay API Live Order Creation Notice]:', rzpErr.error?.description || rzpErr.message);
-        // Deterministic order ID structure conforming to Razorpay specs
-        liveOrderId = `order_${crypto.randomBytes(8).toString('hex')}`;
+        const error = new Error(rzpErr.error?.description || 'Razorpay could not create the payment order.');
+        error.statusCode = 502;
+        throw error;
       }
+    } else if (config.allowDemoPayments) {
+      liveOrderId = `demo_order_${crypto.randomBytes(8).toString('hex')}`;
     } else {
-      liveOrderId = `order_${crypto.randomBytes(8).toString('hex')}`;
+      const error = new Error('Razorpay is not configured. Add RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET.');
+      error.statusCode = 503;
+      throw error;
     }
 
     let existingInvoice = inMemoryStore.feeInvoices.find((inv) => inv.invoice_id === invoice_id);
@@ -86,14 +98,17 @@ export class RazorpayRouteService {
       amount_paise: totalPaise,
       transfers_count: transferItems.length,
       transfers: transferItems,
-      settlement_route_type: 'RAZORPAY_ROUTE_INSTANT_DIRECT',
+      settlement_route_type: razorpayClient ? 'RAZORPAY_ROUTE_INSTANT_DIRECT' : 'DEMO_ONLY_NO_PAYMENT',
+      is_live_payment: Boolean(razorpayClient),
     };
   }
 
   static async markInvoiceSettled(invoice_id) {
     const invoice = inMemoryStore.feeInvoices.find((inv) => inv.invoice_id === invoice_id);
     if (!invoice) {
-      throw new Error(`Invoice not found: ${invoice_id}`);
+      const error = new Error(`Invoice not found: ${invoice_id}`);
+      error.statusCode = 404;
+      throw error;
     }
     invoice.payment_status = 'Settled';
     invoice.paid_at = new Date();

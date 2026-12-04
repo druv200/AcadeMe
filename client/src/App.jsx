@@ -15,6 +15,7 @@ import { TimetableOptimizer } from './pages/TimetableOptimizer.jsx';
 import { SyllabusVision } from './pages/SyllabusVision.jsx';
 import { BusTelemetry } from './pages/BusTelemetry.jsx';
 import { OntologyGraph } from './pages/OntologyGraph.jsx';
+import { StaffAccess } from './pages/StaffAccess.jsx';
 
 // Protected Desktop App Layout Wrapper
 const AppLayout = () => {
@@ -25,7 +26,7 @@ const AppLayout = () => {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-mono-white dark:bg-mono-black text-mono-black dark:text-mono-white transition-colors duration-200">
+    <div className="app-shell min-h-screen flex flex-col text-slate-900 dark:text-white transition-colors duration-200">
       <Navbar />
       <div className="flex-1 flex">
         <Sidebar />
@@ -39,6 +40,7 @@ const AppLayout = () => {
             <Route path="syllabus" element={<SyllabusVision />} />
             <Route path="telemetry" element={<BusTelemetry />} />
             <Route path="ontology" element={<OntologyGraph />} />
+            <Route path="staff-access" element={<StaffAccess />} />
             <Route path="*" element={<Navigate to="/app" replace />} />
           </Routes>
         </main>

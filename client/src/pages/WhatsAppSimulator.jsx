@@ -42,23 +42,27 @@ export const WhatsAppSimulator = () => {
     setLoading(true);
 
     try {
-      // Simulate Meta WhatsApp Inbound Webhook payload matching PRD
-      const webhookPayload = {
-        message_id: `wamid_HBgM${Date.now()}`,
-        parent_phone: parentPhone.replace(/\s+/g, '') || '+919876543210',
-        message_type: 'text',
-        text_body: textToSend,
-      };
-
-      const res = await api.post('/admissions/whatsapp-webhook', webhookPayload, {
-        headers: {
-          'x-bypass-signature-for-demo': 'true',
-        },
+      // Browser code must never forge a Meta webhook signature. This demo uses the safe
+      // direct-application route; production WhatsApp messages arrive through Meta's signed webhook.
+      const percentageMatch = textToSend.match(/(\d{1,3}(?:\.\d{1,2})?)\s*%/);
+      const res = await api.post('/admissions/apply', {
+        fullName: applicantName.trim() || 'WhatsApp Applicant',
+        parentPhone: parentPhone.replace(/\s+/g, '') || '+919876543210',
+        streamPreference: 'Admissions chat simulation',
+        marksheetPercentage: percentageMatch ? Math.min(100, Number(percentageMatch[1])) : 0,
       });
 
-      setLastStructuredEvent(res.data);
-
-      const exec = res.data.agent_execution || {};
+      const agentResult = res.data.agentResult;
+      const exec = {
+        candidate_name: agentResult.person.full_name,
+        target_class: agentResult.eligibilityScore.targetClass,
+        eligibility: agentResult.eligibilityScore.verdict,
+        stream: agentResult.eligibilityScore.streamAssigned,
+        missing_details: agentResult.eligibilityScore.missingDetails,
+        evaluation_summary: agentResult.eligibilityScore.evaluationSummary,
+        latency_ms: agentResult.latencyMs,
+      };
+      setLastStructuredEvent({ status: 'SIMULATED', agent_execution: exec });
       const candidate = exec.candidate_name || applicantName || 'Student Applicant';
       const verdict = exec.eligibility || 'DOCUMENTS_INCOMPLETE';
       const detectedClass = exec.target_class || 'Class Unspecified (Missing)';
@@ -161,11 +165,11 @@ export const WhatsAppSimulator = () => {
                 </div>
                 <div>
                   <h3 className="text-sm font-bold text-white leading-tight">
-                    Greenwood Admissions Team
+                    AcadeMe Admissions Demo
                   </h3>
                   <p className="text-xs text-emerald-100 flex items-center space-x-1 mt-0.5">
                     <span className="w-2 h-2 rounded-full bg-emerald-300 animate-pulse inline-block" />
-                    <span>Official WhatsApp Verified Business</span>
+                    <span>Safe local simulation</span>
                   </p>
                 </div>
               </div>

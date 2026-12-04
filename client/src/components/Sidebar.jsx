@@ -12,6 +12,7 @@ import {
   Network,
   Sparkles,
   HelpCircle,
+  UserRoundCheck,
 } from 'lucide-react';
 
 
@@ -48,6 +49,8 @@ export const Sidebar = () => {
   };
 
   const sidebarOpen = useSelector((state) => state.view.sidebarOpen);
+  const user = useSelector((state) => state.auth.user);
+  const isAdmin = user?.active_roles?.includes('Admin');
 
   const navItems = [
     { name: 'Dashboard', path: '/app', icon: LayoutDashboard },
@@ -58,13 +61,14 @@ export const Sidebar = () => {
     { name: 'Lesson & Syllabus Tracker', path: '/app/syllabus', icon: FileSearch },
     { name: 'Live School Bus Tracker', path: '/app/telemetry', icon: Bus },
     { name: 'School Directory & Records', path: '/app/ontology', icon: Network },
+    ...(isAdmin ? [{ name: 'Staff Access & Approvals', path: '/app/staff-access', icon: UserRoundCheck, badge: 'Admin' }] : []),
   ];
 
   return (
     <aside
       ref={sidebarRef}
       style={{ width: sidebarWidth }}
-      className={`fixed md:sticky top-[65px] left-0 z-30 h-[calc(100vh-65px)] bg-white dark:bg-zinc-950 border-r border-slate-200 dark:border-zinc-800 flex flex-col justify-between transition-all duration-200 relative ${
+      className={`app-sidebar fixed md:sticky top-[65px] left-0 z-30 h-[calc(100vh-65px)] bg-white dark:bg-zinc-950 border-r border-slate-200 dark:border-zinc-800 flex flex-col justify-between transition-all duration-200 relative ${
         sidebarOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'
       }`}
     >
@@ -81,7 +85,12 @@ export const Sidebar = () => {
             <span>Guide</span>
           </Link>
         </div>
-        <div onMouseDown={startResize} className="absolute top-0 right-0 h-full w-1 cursor-ew-resize hover:bg-indigo-200 dark:hover:bg-indigo-800 opacity-0 hover:opacity-100" />
+        <div
+          onMouseDown={startResize}
+          aria-label="Resize sidebar"
+          role="separator"
+          className="absolute top-0 right-0 h-full w-1 cursor-ew-resize hover:bg-indigo-200 dark:hover:bg-indigo-800 opacity-0 hover:opacity-100"
+        />
 
         {navItems.map((item) => {
           const Icon = item.icon;
@@ -102,7 +111,6 @@ export const Sidebar = () => {
                 <Icon className="w-4 h-4 flex-shrink-0" />
                 <span className="truncate">{item.name}</span>
               </div>
-        <div onMouseDown={startResize} className="absolute top-0 right-0 h-full w-1 cursor-ew-resize hover:bg-indigo-200 dark:hover:bg-indigo-800 opacity-0 hover:opacity-100" />
               {item.badge && (
                 <span className="px-2 py-0.5 text-[10px] font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 rounded-full">
                   {item.badge}
@@ -118,14 +126,12 @@ export const Sidebar = () => {
         <div className="p-4 rounded-2xl bg-slate-50 dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800">
           <div className="flex items-center space-x-2 text-slate-900 dark:text-white">
             <Sparkles className="w-4 h-4 text-indigo-500" />
-            <span className="text-xs font-bold">Connected School OS</span>
+            <span className="text-xs font-bold">Connected AcadeMe</span>
           </div>
-        <div onMouseDown={startResize} className="absolute top-0 right-0 h-full w-1 cursor-ew-resize hover:bg-indigo-200 dark:hover:bg-indigo-800 opacity-0 hover:opacity-100" />
           <p className="mt-1.5 text-xs text-slate-500 dark:text-zinc-400 leading-relaxed">
             Everything connects automatically — from WhatsApp admissions to fee payments and bus tracking.
           </p>
         </div>
-        <div onMouseDown={startResize} className="absolute top-0 right-0 h-full w-1 cursor-ew-resize hover:bg-indigo-200 dark:hover:bg-indigo-800 opacity-0 hover:opacity-100" />
       </div>
     </aside>
   );

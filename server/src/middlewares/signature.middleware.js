@@ -9,11 +9,6 @@ export const verifyWhatsAppSignature = (req, res, next) => {
   const signature = req.headers['x-hub-signature-256'];
   const webhookSecret = config.metaWebhookSecret;
 
-  // For testing simulator convenience, allow explicit test bypass header
-  if (req.headers['x-bypass-signature-for-demo'] === 'true') {
-    return next();
-  }
-
   if (!signature) {
     return res.status(401).json({
       status: 'UNAUTHORIZED',

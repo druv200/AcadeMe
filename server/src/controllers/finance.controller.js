@@ -1,5 +1,6 @@
 import { RazorpayRouteService } from '../services/razorpay.service.js';
 import { inMemoryStore } from '../config/database.js';
+import { config } from '../config/env.js';
 
 /**
  * Function-based Finance & Razorpay Route Controller (PRD Section 5 & 7)
@@ -83,6 +84,12 @@ export const createInvoice = async (req, res, next) => {
 
 export const settleInvoice = async (req, res, next) => {
   try {
+    if (config.isProduction) {
+      return res.status(403).json({
+        status: 'FORBIDDEN',
+        message: 'Invoices are settled only by a verified Razorpay payment webhook in production.',
+      });
+    }
     const { invoice_id } = req.params;
     const settled = await RazorpayRouteService.markInvoiceSettled(invoice_id);
 
@@ -98,7 +105,7 @@ export const settleInvoice = async (req, res, next) => {
 
     res.status(200).json({
       status: 'SUCCESS',
-      message: `Invoice ${invoice_id} settled via Razorpay Route.`,
+      message: `Invoice ${invoice_id} marked settled in development mode.`,
       invoice: settled,
     });
   } catch (err) {

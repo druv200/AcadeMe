@@ -1,16 +1,37 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { Link, useNavigate } from 'react-router-dom';
 import { ThemeToggle } from './ThemeToggle.jsx';
 import { toggleSidebar } from '../store/viewSlice.js';
 import { logout } from '../store/authSlice.js';
-import { Menu, Bot, School, LogOut, CheckCircle2, Home } from 'lucide-react';
+import { Menu, Bot, School, LogOut, CheckCircle2, Home, Bell } from 'lucide-react';
+import api from '../api/client.js';
 
 export const Navbar = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const user = useSelector((state) => state.auth.user);
   const alert = useSelector((state) => state.agents.agentExecutionAlert);
+  const [pendingTeacherRequests, setPendingTeacherRequests] = useState(0);
+  const isAdmin = user?.active_roles?.includes('Admin');
+
+  useEffect(() => {
+    if (!isAdmin) {
+      setPendingTeacherRequests(0);
+      return undefined;
+    }
+    const refreshPendingRequests = async () => {
+      try {
+        const response = await api.get('/staff/teacher-requests');
+        setPendingTeacherRequests(response.data.pending_count || 0);
+      } catch {
+        setPendingTeacherRequests(0);
+      }
+    };
+    refreshPendingRequests();
+    const timer = window.setInterval(refreshPendingRequests, 15000);
+    return () => window.clearInterval(timer);
+  }, [isAdmin]);
 
   const handleLogout = () => {
     dispatch(logout());
@@ -18,7 +39,7 @@ export const Navbar = () => {
   };
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-slate-200 dark:border-zinc-800 bg-white/95 dark:bg-zinc-950/95 backdrop-blur-md px-5 sm:px-8 py-3.5 transition-colors duration-200">
+    <header className="app-navbar sticky top-0 z-40 w-full border-b border-slate-200 dark:border-zinc-800 bg-white/95 dark:bg-zinc-950/95 backdrop-blur-xl px-5 sm:px-8 py-3.5 transition-colors duration-200">
       <div className="flex items-center justify-between">
         {/* Left: Hamburger & Brand */}
         <div className="flex items-center space-x-4">
@@ -35,15 +56,15 @@ export const Navbar = () => {
             </div>
             <div>
               <div className="flex items-center space-x-2">
-                <span className="text-lg font-extrabold tracking-tight text-slate-900 dark:text-white">
-                  School<span className="text-indigo-600 dark:text-indigo-400">OS</span>
+                <span className="brand-wordmark text-lg font-extrabold tracking-tight text-slate-900 dark:text-white">
+                  Acade<span className="text-indigo-600 dark:text-indigo-400">Me</span>
                 </span>
                 <span className="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 rounded-md">
                   Enterprise
                 </span>
               </div>
               <p className="text-xs text-slate-400 dark:text-zinc-500 hidden sm:block">
-                All-in-One School Operating System
+                Intelligent school operations, in one place
               </p>
             </div>
           </Link>
@@ -59,14 +80,22 @@ export const Navbar = () => {
         </div>
 
         {/* Center: Live notification when an assistant runs */}
-        {alert && (
-          <div className="hidden lg:flex items-center space-x-2 px-3.5 py-1.5 bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800/80 rounded-full text-xs text-emerald-800 dark:text-emerald-300 shadow-sm animate-pulse">
-            <Bot className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-            <span className="font-semibold">{alert.agent}:</span>
-            <span className="truncate max-w-xs">{alert.message}</span>
-            <span className="text-[10px] text-emerald-600 font-mono">({alert.latency_ms}ms)</span>
-          </div>
-        )}
+        <div className="hidden lg:flex items-center gap-2">
+          {pendingTeacherRequests > 0 && (
+            <Link to="/app/staff-access" className="flex items-center space-x-2 px-3.5 py-1.5 bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800/80 rounded-full text-xs text-amber-800 dark:text-amber-200 shadow-sm animate-pulse">
+              <Bell className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+              <span className="font-semibold">{pendingTeacherRequests} teacher approval{pendingTeacherRequests === 1 ? '' : 's'} waiting</span>
+            </Link>
+          )}
+          {alert && (
+            <div className="flex items-center space-x-2 px-3.5 py-1.5 bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800/80 rounded-full text-xs text-emerald-800 dark:text-emerald-300 shadow-sm animate-pulse">
+              <Bot className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+              <span className="font-semibold">{alert.agent}:</span>
+              <span className="truncate max-w-xs">{alert.message}</span>
+              <span className="text-[10px] text-emerald-600 font-mono">({alert.latency_ms}ms)</span>
+            </div>
+          )}
+        </div>
 
         {/* Right: Theme Toggle & User profile */}
         <div className="flex items-center space-x-3">

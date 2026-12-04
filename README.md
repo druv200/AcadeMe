@@ -1,4 +1,4 @@
-# 🏫 SchoolOS Enterprise — AI-Native Autonomous School Operating System
+# 🏫 AcadeMe — Intelligent School Operations
 
 > **Proprietary Intellectual Property of WildCatter Ventures**  
 > **Phase 1 & Phase 2 Technical Blueprint & Working Implementation**  
@@ -27,7 +27,7 @@
 
 ## 🏛️ Executive Summary
 
-**SchoolOS Enterprise** replaces legacy school software (fragmented ERPs, LMSs, admissions CRMs, and fee ledgers) with a unified, **AI-native, type-safe, autonomous Operating System**.
+**AcadeMe** replaces fragmented school software (ERPs, LMSs, admissions CRMs, and fee ledgers) with a unified, **AI-native, type-safe operations platform**.
 
 It combines a **Unified Academic & Operational Knowledge Graph** running concurrently over a transactionally safe **PostgreSQL ledger via Drizzle ORM**, orchestrated by **6 Autonomous AI Agents** powered by deterministic mathematical rules and **Google Gemini Foundation Models**.
 
@@ -172,6 +172,10 @@ npm run dev
 
 Open **`http://localhost:5173`** in your browser.
 
+### System administrator and teacher approval
+
+The local preview starts with one administrator: `admin@gmail.com` / `admin@1234`. There is no public Admin registration. After signing in, the administrator opens **Staff Access & Approvals**, issues a teacher serial number, and approves each submitted teacher request before that teacher can sign in. Change `SYSTEM_ADMIN_EMAIL` and `SYSTEM_ADMIN_PASSWORD` in `server/.env` before any real deployment.
+
 ---
 
 ## ⚙️ Environment Variables Reference
@@ -229,7 +233,15 @@ Then navigate to: 👉 **`https://local.drizzle.studio?port=5175`**
 
 ## 🧪 Testing & Verification
 
-For a complete, plain-English walkthrough of how to test every single feature and agent step-by-step as both an **Admin** and a **Student**, please refer to our dedicated guide:
+Run the 50-case backend regression suite from the repository root:
+
+```powershell
+npm test
+```
+
+For the cases, findings, fixed defects, and remaining credential-gated integration checks, see [QA_AUDIT.md](QA_AUDIT.md).
+
+For a complete, plain-English walkthrough of how to test each feature as an **Admin** and a **Student**, refer to the dedicated guide:
 
 📖 **[testing_guide.md](testing_guide.md)**
 

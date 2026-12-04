@@ -4,34 +4,142 @@
 
 @layer base {
   :root {
-    --bg-main: #ffffff;
-    --bg-surface: #f5f5f5;
-    --border-color: #bebebe;
-    --text-primary: #000000;
-    --text-secondary: #383838;
-    --text-muted: #767676;
+    --bg-main: #f4f8fb;
+    --bg-surface: #ffffff;
+    --bg-elevated: #ffffff;
+    --border-color: #d9e5ec;
+    --text-primary: #102a43;
+    --text-secondary: #486581;
+    --text-muted: #7b93a6;
+    --brand: #0b7f83;
+    --brand-soft: #d0f7f4;
+    --accent: #f4b860;
   }
 
   .dark {
-    --bg-main: #000000;
-    --bg-surface: #111111;
-    --border-color: #383838;
-    --text-primary: #ffffff;
-    --text-secondary: #bebebe;
-    --text-muted: #767676;
+    --bg-main: #061724;
+    --bg-surface: #0b2233;
+    --bg-elevated: #102d42;
+    --border-color: #23445a;
+    --text-primary: #edf7fa;
+    --text-secondary: #b7ceda;
+    --text-muted: #83a5b8;
+    --brand: #35c3be;
+    --brand-soft: #103f49;
+    --accent: #ffd48a;
   }
 
   body {
     font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
     transition: background-color 0.25s ease, color 0.25s ease;
+    background:
+      radial-gradient(circle at 6% -8%, rgba(53, 195, 190, 0.16), transparent 31rem),
+      radial-gradient(circle at 94% 4%, rgba(244, 184, 96, 0.13), transparent 25rem),
+      var(--bg-main);
+    color: var(--text-primary);
   }
   
   code, pre {
     font-family: 'JetBrains Mono', monospace;
   }
+
+  ::selection {
+    background: #119f9e;
+    color: #fff;
+  }
+
+  :focus-visible {
+    outline: 3px solid rgba(17, 159, 158, 0.42);
+    outline-offset: 3px;
+  }
 }
 
-/* Custom Monochrome Scrollbars */
+@layer components {
+  .app-shell {
+    background:
+      radial-gradient(circle at 94% 0%, rgba(244, 184, 96, 0.10), transparent 30rem),
+      linear-gradient(135deg, rgba(237, 252, 251, 0.78), transparent 48%),
+      var(--bg-main);
+  }
+
+  .dark .app-shell {
+    background:
+      radial-gradient(circle at 94% 0%, rgba(244, 184, 96, 0.09), transparent 30rem),
+      linear-gradient(135deg, rgba(16, 63, 73, 0.52), transparent 48%),
+      var(--bg-main);
+  }
+
+  .landing-shell {
+    background:
+      radial-gradient(circle at 10% 3%, rgba(53, 195, 190, 0.19), transparent 27rem),
+      radial-gradient(circle at 92% 22%, rgba(244, 184, 96, 0.16), transparent 23rem),
+      var(--bg-main);
+  }
+
+  .landing-header,
+  .app-navbar {
+    border-color: color-mix(in srgb, var(--border-color) 88%, transparent) !important;
+    background-color: color-mix(in srgb, var(--bg-surface) 88%, transparent) !important;
+    box-shadow: 0 10px 30px rgba(16, 42, 67, 0.045);
+  }
+
+  .app-sidebar {
+    border-color: var(--border-color) !important;
+    background-color: color-mix(in srgb, var(--bg-surface) 92%, transparent) !important;
+  }
+
+  .hero-panel {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .hero-panel::before,
+  .hero-panel::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    width: 15rem;
+    height: 15rem;
+    border-radius: 999px;
+    filter: blur(8px);
+    opacity: 0.6;
+  }
+
+  .hero-panel::before {
+    top: 2rem;
+    left: -9rem;
+    background: rgba(53, 195, 190, 0.23);
+  }
+
+  .hero-panel::after {
+    right: -8rem;
+    bottom: 0;
+    background: rgba(244, 184, 96, 0.2);
+  }
+
+  .brand-wordmark {
+    letter-spacing: -0.05em;
+  }
+
+  .brand-gradient {
+    background: linear-gradient(120deg, #0b7f83 0%, #119f9e 48%, #d99235 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .soft-card {
+    background: color-mix(in srgb, var(--bg-elevated) 92%, transparent);
+    border: 1px solid var(--border-color);
+    box-shadow: 0 18px 50px rgba(16, 42, 67, 0.07);
+  }
+
+  .dark .soft-card {
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.20);
+  }
+}
+
+/* AcadeMe scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -40,11 +148,11 @@
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #767676;
+  background: #89a9b9;
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #bebebe;
+  background: #119f9e;
 }
 
 @keyframes pulse-subtle {

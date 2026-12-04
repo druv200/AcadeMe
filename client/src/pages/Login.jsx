@@ -24,9 +24,8 @@ export const Login = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
-  const handleLogin = async (e) => {
-    e?.preventDefault();
-    if (!email || !password) {
+  const signIn = async (candidateEmail, candidatePassword) => {
+    if (!candidateEmail || !candidatePassword) {
       setError('Please provide both your registered email and password.');
       return;
     }
@@ -36,8 +35,8 @@ export const Login = () => {
 
     try {
       const res = await api.post('/auth/login', {
-        email: email.trim().toLowerCase(),
-        password,
+        email: candidateEmail.trim().toLowerCase(),
+        password: candidatePassword,
       });
 
       dispatch(setCredentials(res.data));
@@ -50,13 +49,19 @@ export const Login = () => {
     }
   };
 
+  const handleLogin = async (e) => {
+    e?.preventDefault();
+    await signIn(email, password);
+  };
+
   const handleGoogleCredentialResponse = async (response) => {
     setLoading(true);
     setError('');
     try {
       const res = await api.post('/auth/google', {
         credential: response.credential,
-        role: 'Admin',
+        // Existing staff retain their assigned role; first-time Google users are applicants.
+        role: 'Applicant',
       });
       dispatch(setCredentials(res.data));
       navigate('/app', { replace: true });
@@ -70,104 +75,21 @@ export const Login = () => {
   const handleGoogleSignIn = () => {
     const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
 
-    if (window.google?.accounts?.id) {
-      window.google.accounts.id.initialize({
-        client_id: googleClientId,
-        callback: handleGoogleCredentialResponse,
-        auto_select: false,
-      });
-
-      // Prompt the real Google Account selection popup
-      window.google.accounts.id.prompt((notification) => {
-        if (notification.isNotDisplayed() || notification.isSkippedMoment()) {
-          // Fallback to OAuth 2.0 Token Client popup if One-Tap prompt is suppressed
-          try {
-            const tokenClient = window.google.accounts.oauth2.initTokenClient({
-              client_id: googleClientId,
-              scope: 'email profile openid',
-              callback: async (tokenResponse) => {
-                if (tokenResponse.access_token) {
-                  setLoading(true);
-                  try {
-                    const userInfoRes = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
-                      headers: { Authorization: `Bearer ${tokenResponse.access_token}` },
-                    });
-                    const userInfo = await userInfoRes.json();
-                    const res = await api.post('/auth/google', {
-                      email: userInfo.email,
-                      name: userInfo.name,
-                      avatar: userInfo.picture,
-                      role: 'Admin',
-                    });
-                    dispatch(setCredentials(res.data));
-                    navigate('/app', { replace: true });
-                  } catch (e) {
-                    setError('Failed to fetch Google profile');
-                  } finally {
-                    setLoading(false);
-                  }
-                }
-              },
-            });
-            tokenClient.requestAccessToken();
-          } catch (oauthErr) {
-            console.error('Google OAuth init error:', oauthErr);
-          }
-        }
-      });
-    } else {
-      // Direct OAuth 2.0 Web Popup fallback if script is not yet initialized
-      const redirectUri = window.location.origin;
-      const authUrl = `https://accounts.google.com/o/oauth2/v2/auth?client_id=${encodeURIComponent(
-        googleClientId
-      )}&redirect_uri=${encodeURIComponent(
-        redirectUri
-      )}&response_type=token&scope=email%20profile%20openid&prompt=select_account`;
-      
-      const width = 500;
-      const height = 600;
-      const left = window.screenX + (window.outerWidth - width) / 2;
-      const top = window.screenY + (window.outerHeight - height) / 2;
-      
-      const popup = window.open(authUrl, 'GoogleSignIn', `width=${width},height=${height},left=${left},top=${top}`);
-      
-      const pollTimer = setInterval(() => {
-        try {
-          if (!popup || popup.closed) {
-            clearInterval(pollTimer);
-          } else if (popup.location.href.includes('access_token')) {
-            const hash = popup.location.hash.substring(1);
-            const params = new URLSearchParams(hash);
-            const accessToken = params.get('access_token');
-            popup.close();
-            clearInterval(pollTimer);
-            if (accessToken) {
-              setLoading(true);
-              fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
-                headers: { Authorization: `Bearer ${accessToken}` },
-              })
-                .then((r) => r.json())
-                .then((u) =>
-                  api.post('/auth/google', {
-                    email: u.email,
-                    name: u.name,
-                    avatar: u.picture,
-                    role: 'Admin',
-                  })
-                )
-                .then((res) => {
-                  dispatch(setCredentials(res.data));
-                  navigate('/app', { replace: true });
-                })
-                .catch(() => setError('Google authentication failed'))
-                .finally(() => setLoading(false));
-            }
-          }
-        } catch (e) {
-          // Cross-origin access until redirect back
-        }
-      }, 500);
+    if (!googleClientId || !window.google?.accounts?.id) {
+      setError('Google sign-in is unavailable until a Google Client ID is configured.');
+      return;
     }
+
+    window.google.accounts.id.initialize({
+      client_id: googleClientId,
+      callback: handleGoogleCredentialResponse,
+      auto_select: false,
+    });
+    window.google.accounts.id.prompt((notification) => {
+      if (notification.isNotDisplayed() || notification.isSkippedMoment()) {
+        setError('Google sign-in could not open. Please use email and password or try again.');
+      }
+    });
   };
 
   return (
@@ -191,11 +113,11 @@ export const Login = () => {
 
         {/* Brand Header */}
         <div className="text-center space-y-3">
-          <div className="w-14 h-14 mx-auto rounded-2xl bg-indigo-600 text-white flex items-center justify-center shadow-lg shadow-indigo-600/30">
+          <div className="w-14 h-14 mx-auto rounded-2xl bg-teal-600 text-white flex items-center justify-center shadow-lg shadow-teal-600/30">
             <School className="w-8 h-8" />
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-            Sign In to School<span className="text-indigo-600 dark:text-indigo-400">OS</span>
+            Sign In to <span className="text-teal-600 dark:text-teal-400">AcadeMe</span>
           </h1>
           <p className="text-sm text-slate-500 dark:text-zinc-400 max-w-sm mx-auto leading-relaxed">
             Enter your school email and password to access your dashboard.
@@ -239,7 +161,7 @@ export const Login = () => {
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-3.5 px-6 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm rounded-2xl shadow-lg shadow-indigo-600/30 transition duration-200 flex items-center justify-center space-x-2 disabled:opacity-50"
+            className="w-full py-3.5 px-6 bg-teal-600 hover:bg-teal-500 text-white font-bold text-sm rounded-2xl shadow-lg shadow-teal-600/30 transition duration-200 flex items-center justify-center space-x-2 disabled:opacity-50"
           >
             <LogIn className="w-4 h-4" />
             <span>{loading ? 'Checking Credentials...' : 'Sign In'}</span>
@@ -284,7 +206,7 @@ export const Login = () => {
 
         <p className="text-center text-sm text-slate-500 dark:text-zinc-400">
           Don't have an account yet?{' '}
-          <Link to="/register" className="text-indigo-600 dark:text-indigo-400 font-bold hover:underline">
+          <Link to="/register" className="text-teal-600 dark:text-teal-400 font-bold hover:underline">
             Register here
           </Link>
         </p>

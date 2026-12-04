@@ -152,49 +152,66 @@ export const login = async (req, res, next) => {
   }
 };
 
+export const changeSystemAdminPassword = async (req, res, next) => {
+  try {
+    if (req.user.email?.toLowerCase() !== config.systemAdminEmail.toLowerCase()) {
+      return res.status(403).json({ status: 'FORBIDDEN', message: 'Only the system administrator can change this password.' });
+    }
+
+    const administrator = inMemoryStore.persons.find(
+      (person) => person.email.toLowerCase() === config.systemAdminEmail.toLowerCase()
+    );
+    if (!administrator) return res.status(404).json({ status: 'NOT_FOUND', message: 'System administrator account was not found.' });
+
+    const passwordMatches = await bcrypt.compare(req.body.current_password, administrator.password_hash);
+    if (!passwordMatches) {
+      return res.status(401).json({ status: 'UNAUTHORIZED', message: 'Current password is incorrect.' });
+    }
+
+    administrator.password_hash = await bcrypt.hash(req.body.new_password, 10);
+    inMemoryStore.agentAuditLogs.unshift({
+      log_id: `LOG-ADMIN-PASSWORD-${Date.now().toString().slice(-6)}`,
+      agent_name: 'Authentication & Identity Engine',
+      trigger_source: 'System administrator password change',
+      action_taken: 'System administrator changed the administrator password.',
+      status: 'SUCCESS',
+      execution_latency_ms: 80,
+      timestamp: new Date(),
+    });
+    return res.status(200).json({ status: 'SUCCESS', message: 'Administrator password updated.' });
+  } catch (error) {
+    next(error);
+  }
+};
+
 export const googleAuth = async (req, res, next) => {
   try {
-    let { credential, email, name, avatar, role = 'Applicant' } = req.body;
+    const { credential, role = 'Applicant' } = req.body;
 
-    // Real Google ID Token (JWT) verification via Google tokeninfo API or payload decode
-    if (credential) {
-      try {
-        const verifyRes = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(credential)}`);
-        if (verifyRes.ok) {
-          const payload = await verifyRes.json();
-          // Authenticated by Google's real servers
-          email = payload.email || email;
-          name = payload.name || payload.given_name || name;
-          avatar = payload.picture || avatar;
-        } else {
-          // Fallback to base64 JWT payload decode if tokeninfo network is unreachable in sandbox
-          const parts = credential.split('.');
-          if (parts.length === 3) {
-            const decoded = JSON.parse(Buffer.from(parts[1], 'base64').toString('utf-8'));
-            if (decoded.email) {
-              email = decoded.email;
-              name = decoded.name || name;
-              avatar = decoded.picture || avatar;
-            }
-          }
-        }
-      } catch (tokenErr) {
-        console.warn('[Google Auth] Token verification notice:', tokenErr.message);
-        const parts = credential.split('.');
-        if (parts.length === 3) {
-          const decoded = JSON.parse(Buffer.from(parts[1], 'base64').toString('utf-8'));
-          if (decoded.email) {
-            email = decoded.email;
-            name = decoded.name || name;
-            avatar = decoded.picture || avatar;
-          }
-        }
-      }
+    if (!config.googleClientId) {
+      return res.status(503).json({
+        status: 'GOOGLE_AUTH_NOT_CONFIGURED',
+        message: 'Google sign-in is not configured. Set GOOGLE_CLIENT_ID on the server first.',
+      });
     }
 
-    if (!email) {
-      return res.status(400).json({ status: 'ERROR', message: 'No valid Google account email provided' });
+    const verifyRes = await fetch(
+      `https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(credential)}`
+    );
+    if (!verifyRes.ok) {
+      return res.status(401).json({ status: 'UNAUTHORIZED', message: 'Google credential verification failed.' });
     }
+
+    const payload = await verifyRes.json();
+    const validIssuer = ['accounts.google.com', 'https://accounts.google.com'].includes(payload.iss);
+    const verifiedEmail = payload.email_verified === 'true' || payload.email_verified === true;
+    if (!validIssuer || !verifiedEmail || payload.aud !== config.googleClientId || !payload.email) {
+      return res.status(401).json({ status: 'UNAUTHORIZED', message: 'Google credential claims are invalid.' });
+    }
+
+    const email = payload.email;
+    const name = payload.name || payload.given_name || 'Google User';
+    const avatar = payload.picture || null;
 
     let person = inMemoryStore.persons.find((p) => p.email.toLowerCase() === email.toLowerCase());
 

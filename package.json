@@ -1,15 +1,16 @@
 {
-  "name": "wildcatters-schoolos-enterprise",
+  "name": "academe",
   "version": "1.0.0",
-  "description": "SchoolOS Enterprise - AI-Native School Operating System for Desktop & Mobile",
+  "description": "AcadeMe - intelligent school operations for modern education",
   "scripts": {
     "start": "node server/src/server.js",
     "build": "npm --prefix client run build",
+    "test": "npm --prefix server test",
     "server": "npm --prefix server start",
     "client": "npm --prefix client run dev"
   },
   "keywords": [
-    "schoolos",
+    "academe",
     "enterprise",
     "ai-agents",
     "drizzle-orm",

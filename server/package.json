@@ -1,12 +1,13 @@
 {
-  "name": "schoolos-enterprise-backend",
+  "name": "academe-server",
   "version": "1.0.0",
-  "description": "SchoolOS Enterprise Backend - AI-Native School OS with Autonomous Agent Matrix, PostgreSQL Drizzle ORM, Zod Validation, and Razorpay Multi-Split Liquidation",
+  "description": "AcadeMe backend - secure school operations with automation, PostgreSQL, Gemini, and Razorpay Route",
   "main": "src/server.js",
   "type": "module",
   "scripts": {
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
+    "test": "node --test test/qa.integration.test.js",
     "drizzle:studio:port": "drizzle-kit studio --port 5175",
     "drizzle:studio": "drizzle-kit studio --port 5175"
   },

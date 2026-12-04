@@ -165,9 +165,9 @@ export const LandingPage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-zinc-950 text-slate-900 dark:text-white flex flex-col transition-colors duration-200">
+    <div className="landing-shell min-h-screen text-slate-900 dark:text-white flex flex-col transition-colors duration-200">
       {/* Top Header with Breathing Room */}
-      <header className="sticky top-0 z-50 border-b border-slate-200 dark:border-zinc-800 bg-white/95 dark:bg-zinc-950/95 backdrop-blur-xl px-6 sm:px-10 py-4">
+      <header className="landing-header sticky top-0 z-50 border-b border-slate-200 dark:border-zinc-800 bg-white/95 dark:bg-zinc-950/95 backdrop-blur-xl px-6 sm:px-10 py-4">
         <div className="max-w-7xl mx-auto flex items-center justify-between">
           <div className="flex items-center space-x-3">
             <div className="h-10 w-10 rounded-2xl bg-indigo-600 text-white flex items-center justify-center font-bold shadow-md shadow-indigo-600/30">
@@ -175,15 +175,15 @@ export const LandingPage = () => {
             </div>
             <div>
               <div className="flex items-center space-x-2">
-                <span className="text-lg font-extrabold tracking-tight text-slate-900 dark:text-white">
-                  School<span className="text-indigo-600 dark:text-indigo-400">OS</span>
+                <span className="brand-wordmark text-lg font-extrabold tracking-tight text-slate-900 dark:text-white">
+                  Acade<span className="text-indigo-600 dark:text-indigo-400">Me</span>
                 </span>
                 <span className="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 rounded-md">
                   Enterprise
                 </span>
               </div>
               <p className="text-xs text-slate-400 dark:text-zinc-500 hidden sm:block">
-                All-in-One School Operating System
+                Intelligent school operations, in one place
               </p>
             </div>
           </div>
@@ -208,19 +208,19 @@ export const LandingPage = () => {
       </header>
 
       {/* Hero Section with Generous Breathing Room */}
-      <section className="relative pt-16 pb-24 px-6 sm:px-12 overflow-hidden">
+      <section className="hero-panel relative pt-20 pb-28 px-6 sm:px-12 overflow-hidden">
         <div className="max-w-4xl mx-auto text-center relative z-10 space-y-8">
           <div className="inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-indigo-50 dark:bg-indigo-950/70 border border-indigo-200 dark:border-indigo-800 text-indigo-700 dark:text-indigo-300 text-xs font-semibold shadow-xs">
             <Sparkles className="w-4 h-4 text-indigo-500" />
             <span>Smart School Management Made Simple</span>
           </div>
 
-          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-tight">
-            The Complete School Operating System for <span className="text-indigo-600 dark:text-indigo-400">Modern Education</span>
+          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.08]">
+            A more connected operating system for <span className="brand-gradient">modern education.</span>
           </h1>
 
           <p className="text-base sm:text-lg text-slate-600 dark:text-zinc-300 max-w-2xl mx-auto leading-relaxed">
-            SchoolOS connects parents, teachers, students, and administrators on one smooth platform. Parents apply over WhatsApp, sick teachers get instant substitutes, fee payments split automatically, and buses send live arrival alerts.
+            AcadeMe connects parents, teachers, students, and administrators in one calm, intelligent workspace. Admissions, substitutions, fee workflows, and bus updates all stay in sync.
           </p>
 
           <div className="pt-4 flex flex-wrap items-center justify-center gap-4">
@@ -273,7 +273,7 @@ export const LandingPage = () => {
       </section>
 
       {/* Step-by-Step Interactive Guide with Breathing Room */}
-      <section id="user-flow" className="py-20 px-6 sm:px-12 border-t border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 transition-colors duration-200">
+      <section id="user-flow" className="py-20 px-6 sm:px-12 border-t border-slate-200 dark:border-zinc-800 bg-white/80 dark:bg-zinc-900/70 backdrop-blur-sm transition-colors duration-200">
         <div className="max-w-7xl mx-auto space-y-12">
           <div className="text-center space-y-3">
             <div className="inline-flex items-center space-x-2 text-indigo-600 dark:text-indigo-400 text-xs font-bold uppercase tracking-wider">
@@ -281,7 +281,7 @@ export const LandingPage = () => {
               <span>Step-by-Step Tour</span>
             </div>
             <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight">
-              How Everything Works in SchoolOS
+              How everything works in AcadeMe
             </h2>
             <p className="text-sm sm:text-base text-slate-500 dark:text-zinc-400 max-w-xl mx-auto leading-relaxed">
               Explore how each feature works to make school days smooth, organized, and stress-free.
@@ -322,7 +322,7 @@ export const LandingPage = () => {
 
             {/* Step Details Display Card */}
             <div className="lg:col-span-7">
-              <div className="p-8 sm:p-10 rounded-3xl border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-950 shadow-sm space-y-6">
+              <div className="soft-card p-8 sm:p-10 rounded-3xl space-y-6">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/80 px-3 py-1 rounded-full border border-indigo-200 dark:border-indigo-800">
                     Step {userFlowSteps[activeStep].step} • {userFlowSteps[activeStep].tag}
@@ -384,7 +384,7 @@ export const LandingPage = () => {
               Designed for Every Role in School
             </h2>
             <p className="text-sm sm:text-base text-slate-500 dark:text-zinc-400 max-w-xl mx-auto leading-relaxed">
-              Select your role below to see how SchoolOS simplifies your daily work.
+              Select your role to see how AcadeMe simplifies the day-to-day work.
             </p>
           </div>
 
@@ -406,7 +406,7 @@ export const LandingPage = () => {
           </div>
 
           {/* Active Role Card */}
-          <div className="max-w-4xl mx-auto p-8 sm:p-12 rounded-3xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-sm space-y-6">
+          <div className="soft-card max-w-4xl mx-auto p-8 sm:p-12 rounded-3xl space-y-6">
             <div>
               <span className="text-xs font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider">
                 Tailored for {activeRole === 'Applicant' ? 'Parents' : activeRole}
@@ -443,7 +443,7 @@ export const LandingPage = () => {
 
       {/* Footer */}
       <footer className="py-12 px-6 sm:px-12 border-t border-slate-200 dark:border-zinc-800 text-center text-xs text-slate-400 dark:text-zinc-500">
-        <p>© 2026 SchoolOS Enterprise — All-in-One School Operating System.</p>
+        <p>© 2026 AcadeMe — Intelligent school operations.</p>
       </footer>
     </div>
   );

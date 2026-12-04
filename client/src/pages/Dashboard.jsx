@@ -73,7 +73,7 @@ export const Dashboard = () => {
             </div>
 
             <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight">
-              SchoolOS Command Center
+              AcadeMe Command Center
             </h1>
 
             <p className="text-sm sm:text-base text-slate-300 leading-relaxed">

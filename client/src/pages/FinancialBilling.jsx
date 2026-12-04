@@ -333,7 +333,7 @@ export const FinancialBilling = () => {
                 className="flex items-center space-x-2 px-6 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs shadow-md shadow-indigo-600/20 transition disabled:opacity-50"
               >
                 <Zap className="w-4 h-4" />
-                <span>{loading ? 'Processing Payment...' : 'Distribute Fee Splits Automatically'}</span>
+                <span>{loading ? 'Creating Order...' : 'Create Fee Split Order'}</span>
               </button>
             </div>
 
@@ -342,10 +342,15 @@ export const FinancialBilling = () => {
               <div className="p-5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 space-y-2">
                 <div className="flex items-center space-x-2 text-emerald-700 dark:text-emerald-400 text-xs font-bold">
                   <CheckCircle2 className="w-4 h-4" />
-                  <span>Payment Settled Successfully: {settlementResult.razorpay_order_id}</span>
+                  <span>
+                    {settlementResult.is_live_payment ? 'Razorpay order created:' : 'Demo order created — no money moved:'}{' '}
+                    {settlementResult.razorpay_order_id}
+                  </span>
                 </div>
                 <p className="text-xs text-emerald-800 dark:text-emerald-300">
-                  Transfers were dispatched instantly to the school account, bus fleet, and uniform vendor.
+                  {settlementResult.is_live_payment
+                    ? 'Transfers are configured for the school account, bus fleet, and uniform vendor.'
+                    : 'Add Razorpay Route credentials on the server before collecting or transferring real funds.'}
                 </p>
               </div>
             )}

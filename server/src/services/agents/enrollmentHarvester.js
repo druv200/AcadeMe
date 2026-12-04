@@ -147,7 +147,7 @@ Evaluate and output ONLY a valid JSON object (no markdown code fences, no extra 
 
   static parseOcrDocument(text = '') {
     // Extract real percentage from text if present (e.g. 92% or 88.5% or 95/100)
-    let extractedPercentage = 85;
+    let extractedPercentage = null;
     const percentMatch = text.match(/(\d{2}(?:\.\d{1,2})?)\s*%/);
     const scoreMatch = text.match(/(\d{2,3})\s*\/\s*100/);
     if (percentMatch) {
@@ -164,12 +164,12 @@ Evaluate and output ONLY a valid JSON object (no markdown code fences, no extra 
     }
 
     return {
-      documentValid: true,
+      documentValid: Boolean(text.trim()),
       candidateName: candidateName || 'Verified Applicant',
-      boardExam: 'CBSE Class X All India Secondary School Exam',
+      boardExam: extractedPercentage === null ? null : 'CBSE Class X All India Secondary School Exam',
       aggregatePercentage: extractedPercentage,
-      mathematicsGrade: extractedPercentage >= 90 ? 'A1' : extractedPercentage >= 80 ? 'A2' : 'B1',
-      scienceGrade: extractedPercentage >= 90 ? 'A1' : extractedPercentage >= 80 ? 'B1' : 'B2',
+      mathematicsGrade: extractedPercentage === null ? null : extractedPercentage >= 90 ? 'A1' : extractedPercentage >= 80 ? 'A2' : 'B1',
+      scienceGrade: extractedPercentage === null ? null : extractedPercentage >= 90 ? 'A1' : extractedPercentage >= 80 ? 'B1' : 'B2',
       identityHash: crypto.randomBytes(8).toString('hex'),
     };
   }

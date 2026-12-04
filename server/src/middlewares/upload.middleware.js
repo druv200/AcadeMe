@@ -28,7 +28,17 @@ const storage = multer.diskStorage({
 
 export const upload = multer({
   storage,
+  fileFilter: (req, file, cb) => {
+    const permitted = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'];
+    if (!permitted.includes(file.mimetype)) {
+      const error = new Error('Only PDF, JPEG, PNG, and WebP documents are accepted.');
+      error.statusCode = 400;
+      return cb(error);
+    }
+    return cb(null, true);
+  },
   limits: {
     fileSize: 10 * 1024 * 1024, // 10MB limit
+    files: 1,
   },
 });
